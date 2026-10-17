@@ -12,6 +12,7 @@ import com.audit.myexpense.model.DashboardData;
 import com.audit.myexpense.model.ExpenseDetails;
 import com.audit.myexpense.model.ExpenseTrackingSummary;
 import com.audit.myexpense.model.FitnessChartData;
+import com.audit.myexpense.model.FitnessDetails;
 import com.audit.myexpense.model.FitnessSummary;
 import com.audit.myexpense.model.IncomeDetails;
 import com.audit.myexpense.model.InsuranceDetails;
@@ -86,6 +87,13 @@ class SummaryControllerTest {
         return data;
     }
 
+    private static FitnessDetails person(String name, String pic) {
+        FitnessDetails details = new FitnessDetails();
+        details.personName = name;
+        details.personPic = pic;
+        return details;
+    }
+
     @Test
     void expenseTrackingSummarySumsCurrentMonthData() {
         when(mongoTemplate.find(any(Query.class), eq(IncomeDetails.class), eq("myIncomeDetail")))
@@ -127,6 +135,8 @@ class SummaryControllerTest {
                         fitnessData("Alex", date(2024, 2, 10), 75.0),
                         fitnessData("Alex", date(2024, 3, 10), 78.0),
                         fitnessData("Brad", date(2024, 5, 5), 90.0)));
+        when(mongoTemplate.find(any(Query.class), eq(FitnessDetails.class), eq("fitnessDetails")))
+                .thenReturn(Arrays.asList(person("Alex", "data:image/png;base64,alex"), person("Brad", null)));
 
         List<FitnessSummary> result = controller.getFitnessSummaries();
 
@@ -135,6 +145,7 @@ class SummaryControllerTest {
         FitnessSummary alex = result.stream()
                 .filter(summary -> "Alex".equals(summary.name))
                 .findFirst().orElseThrow(IllegalStateException::new);
+        assertThat(alex.personPic).isEqualTo("data:image/png;base64,alex");
         assertThat(alex.minWeight).isEqualTo(75.0);
         assertThat(alex.minWeightDate).isEqualTo("10/02/2024");
         assertThat(alex.maxWeight).isEqualTo(80.0);
@@ -148,6 +159,7 @@ class SummaryControllerTest {
         assertThat(brad.minWeight).isEqualTo(90.0);
         assertThat(brad.maxWeight).isEqualTo(90.0);
         assertThat(brad.currentWeight).isEqualTo(90.0);
+        assertThat(brad.personPic).isEmpty();
     }
 
     @Test
@@ -162,6 +174,8 @@ class SummaryControllerTest {
                 .thenReturn(Collections.singletonList(insurance("ProviderA", daysFromNow(30))));
         when(mongoTemplate.find(any(Query.class), eq(FitnessChartData.class), eq("fitnessWeightData")))
                 .thenReturn(Collections.singletonList(fitnessData("Alex", date(2024, 1, 10), 80.0)));
+        when(mongoTemplate.find(any(Query.class), eq(FitnessDetails.class), eq("fitnessDetails")))
+                .thenReturn(Collections.singletonList(person("Alex", "data:image/png;base64,alex")));
 
         DashboardData dashboard = controller.dashboardSummary();
 
@@ -171,5 +185,7 @@ class SummaryControllerTest {
         assertThat(dashboard.insuranceData).hasSize(1);
         assertThat(dashboard.fitnessData).extracting(summary -> summary.name)
                 .containsExactly("Alex");
+        assertThat(dashboard.fitnessData).extracting(summary -> summary.personPic)
+                .containsExactly("data:image/png;base64,alex");
     }
 }

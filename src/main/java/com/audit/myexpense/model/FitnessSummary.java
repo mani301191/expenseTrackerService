@@ -2,6 +2,7 @@ package com.audit.myexpense.model;
 
 public class FitnessSummary {
     public String name;
+    public String personPic;
     public double minWeight;
     public String minWeightDate;
     public double maxWeight;
