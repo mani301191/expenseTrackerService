@@ -94,6 +94,7 @@ public class AppConfigController {
         appConfigs.add(new AppConfig("InvestmentStatus","Active,InActive,Closed"));
         appConfigs.add(new AppConfig("InsurenceType","Health,Term,Property,Veichle"));
         appConfigs.add(new AppConfig("EventType","Birthday,Anniversary,Festival,PaymentDue,Meetings,Travel,Adhoc"));
+        appConfigs.add(new AppConfig("PersonNames",""));
 
          mongoTemplate.insertAll(appConfigs);
 

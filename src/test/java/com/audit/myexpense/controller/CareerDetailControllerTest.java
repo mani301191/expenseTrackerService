@@ -3,6 +3,7 @@ package com.audit.myexpense.controller;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Map;
 
@@ -13,9 +14,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Query;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -70,10 +73,36 @@ class CareerDetailControllerTest {
         when(mongoTemplate.findAll(CareerDetails.class))
                 .thenReturn(new ArrayList<>(Arrays.asList(olderJob, currentJob, recentJob)));
 
-        java.util.List<CareerDetails> result = controller.fetchCareerDetail();
+        java.util.List<CareerDetails> result = controller.fetchCareerDetail(null);
 
         assertThat(result).extracting(details -> details.id)
                 .containsExactly("c-1", "c-3", "c-2");
+    }
+
+    @Test
+    void fetchFiltersByPersonNameWhenProvided() {
+        CareerDetails selfJob = career("c-1", "Employment", "XYZ Corp", "Architect", date(2023, 1, 1));
+        selfJob.personName = "Self";
+        when(mongoTemplate.find(any(Query.class), eq(CareerDetails.class)))
+                .thenReturn(new ArrayList<>(Collections.singletonList(selfJob)));
+
+        java.util.List<CareerDetails> result = controller.fetchCareerDetail("Self");
+
+        assertThat(result).hasSize(1);
+        assertThat(result.get(0).personName).isEqualTo("Self");
+        verify(mongoTemplate, never()).findAll(CareerDetails.class);
+    }
+
+    @Test
+    void fetchReturnsAllRecordsWhenPersonNameIsBlank() {
+        CareerDetails currentJob = career("c-1", "Experience", "XYZ Corp", "Architect", null);
+        when(mongoTemplate.findAll(CareerDetails.class))
+                .thenReturn(new ArrayList<>(Collections.singletonList(currentJob)));
+
+        java.util.List<CareerDetails> result = controller.fetchCareerDetail("  ");
+
+        assertThat(result).hasSize(1);
+        verify(mongoTemplate).findAll(CareerDetails.class);
     }
 
     @Test

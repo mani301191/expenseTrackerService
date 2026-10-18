@@ -97,10 +97,20 @@ Create policy, list (sorted by end date ascending), delete, patch additional det
 - `AppliancesController` (`/api/appliances`) — appliance records with AMC info: create, list, delete, patch.
 
 ### Career Timeline — `CareerDetailController` (`/api/career`)
-Work/education records: create, list (sorted by end date), delete, patch endDate/comments.
+Work/education records (multi-person): create, list, delete, patch endDate/comments.
+- `GET /careerDetail?personName` — list sorted by end date; when `personName` is supplied only that person's records are returned (omitted/blank returns all, keeping legacy single-person data visible).
 
 ### Events — `EventDetailController` (`/api/event`)
 Calendar events (birthday/anniversary/festival/payment due/etc.) with recurrence: create, list (by event date), delete.
+
+### Documents — `DocumentController` (`/api/document`)
+Upload, store, search, preview, download and delete documents (images, PDFs, etc.). The raw file bytes are stored inside MongoDB (min 10 MB limit per file).
+- `POST /upload` (multipart fields `file`, optional `keywords`) — persists the file bytes plus metadata.
+- `GET /documents?keyword` — list metadata (never the bytes); when `keyword` is supplied it filters file name and keywords (case-insensitive contains), sorted newest first.
+- `GET /{documentId}` — fetch a single document's metadata.
+- `GET /{documentId}/download` — stream the file as an attachment.
+- `GET /{documentId}/preview` — stream the file inline (used for image previews in the UI).
+- `DELETE /{documentId}` — delete a document.
 
 ### Profile — `ProfileDetailController` (`/api/profile`)
 Get/save the user profile; always stored under hard-coded `profileId = 1` (singleton).
@@ -108,7 +118,7 @@ Get/save the user profile; always stored under hard-coded `profileId = 1` (singl
 ### App Config & Dropdowns — `AppConfigController` (`/api/config`)
 - `POST /appConfig` / `GET /appConfig` / `DELETE /{key}` — key/value config entries (key = `_id`).
 - `GET /dropDown?key=...` — splits a comma-separated config value into a dropdown list.
-- `POST /default` — seeds default option sets (asset types/statuses, investment types/statuses, insurance types, event types). Must be called once before dropdown-driven features work.
+- `POST /default` — seeds default option sets (asset types/statuses, investment types/statuses, insurance types, event types, person names). Must be called once before dropdown-driven features work.
 
 ## Data Model (MongoDB collections)
 
@@ -122,6 +132,7 @@ Get/save the user profile; always stored under hard-coded `profileId = 1` (singl
 | Fitness/Medical | `fitnessDetails`, `fitnessWeightData`, `medicalDetails` |
 | Assets/Appliances | `myAssetDetails`, `myAppliances` |
 | Career/Events | `myCareerDetail`, `myEventDetail` |
+| Documents | `myDocuments` (metadata + raw file bytes) |
 | Profile/Config | `profileDetail`, `appConfig` |
 
 Response DTOs (not persisted): `DashboardData`, `ExpenseTrackingSummary`, `MonthlySummary`, `YearlySummary`, `Category`, `DayWiseExpense`, `FitnessSummary`, `InsuranceSummary`, `MonthlyStatus`, `Dropdown`, category-pivot models. `PersonalDetails` exists but is currently unused by any controller.

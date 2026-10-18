@@ -111,7 +111,7 @@ class AppConfigControllerTest {
         assertThat(inserted).hasSameSizeAs(result);
         assertThat(result).extracting(config -> config.key)
                 .containsExactly("AssetTypes", "Assets", "AssetStatus", "Investment",
-                        "InvestmentStatus", "InsurenceType", "EventType");
+                        "InvestmentStatus", "InsurenceType", "EventType", "PersonNames");
         assertThat(new ArrayList<>(result).get(0).value).isEqualTo("Movable,Non-Movable");
     }
 }
