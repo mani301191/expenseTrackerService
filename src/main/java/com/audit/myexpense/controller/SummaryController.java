@@ -109,6 +109,15 @@ public class SummaryController {
         // Query to fetch all fitness weight data
         Query query = new Query();
         List<FitnessChartData> fitnessWeightDataList = mongoTemplate.find(query, FitnessChartData.class, "fitnessWeightData");
+
+        // Map of person name to profile picture
+        Map<String, String> personPictures = mongoTemplate.find(new Query(), FitnessDetails.class, "fitnessDetails")
+                .stream()
+                .filter(details -> details.personName != null)
+                .collect(Collectors.toMap(details -> details.personName,
+                        details -> details.personPic != null ? details.personPic : "",
+                        (existing, replacement) -> existing));
+
         return fitnessWeightDataList.stream()
                 .collect(Collectors.groupingBy(fitness->fitness.personName))
                 .entrySet()
@@ -134,6 +143,7 @@ public class SummaryController {
                     // Create FitnessSummary object
                     FitnessSummary summary = new FitnessSummary();
                     summary.name = name;
+                    summary.personPic = personPictures.getOrDefault(name, "");
                     summary.minWeight = minWeightData != null ? minWeightData.weight : 0.0;
                     summary.minWeightDate = minWeightData != null ? ExpenseCommonUtil.formattedDate(minWeightData.date) : null;
                     summary.maxWeight = maxWeightData != null ? maxWeightData.weight : 0.0;

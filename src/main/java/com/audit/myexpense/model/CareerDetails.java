@@ -21,6 +21,9 @@ public class CareerDetails {
     @JsonProperty("id")
     public String id;
 
+    @JsonProperty("personName")
+    public String personName;
+
     @NotNull
     @JsonProperty("recordType")
     public String recordType;

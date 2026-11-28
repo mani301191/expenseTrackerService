@@ -1,9 +1,10 @@
 package com.audit.myexpense.controller;
 
-import com.audit.myexpense.model.AssetDetails;
 import com.audit.myexpense.model.CareerDetails;
 import com.audit.myexpense.util.ExpenseCommonUtil;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,15 +37,22 @@ public class CareerDetailController {
     }
 
     /**
+     * @param personName optional person name filter
      * @return List<CareerDetails>
      */
     @GetMapping("/careerDetail")
-    public List<CareerDetails> fetchCareerDetail() {
-        List<CareerDetails> result = mongoTemplate.findAll(CareerDetails.class);
-         result.sort(Comparator.comparing(
-                careerDetail ->careerDetail.endDate,
+    public List<CareerDetails> fetchCareerDetail(@RequestParam(name = "personName", required = false) String personName) {
+        List<CareerDetails> result;
+        if (personName != null && !personName.isBlank()) {
+            final Query query = new Query(Criteria.where("personName").is(personName));
+            result = mongoTemplate.find(query, CareerDetails.class);
+        } else {
+            result = mongoTemplate.findAll(CareerDetails.class);
+        }
+        result.sort(Comparator.comparing(
+                careerDetail -> careerDetail.endDate,
                 Comparator.nullsFirst(Comparator.reverseOrder())));
-        return  result;
+        return result;
     }
 
     /**
